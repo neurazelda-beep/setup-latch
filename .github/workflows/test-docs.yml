@@ -17,6 +17,22 @@ jobs:
       - run: npm run build
       - run: npm run format-check
       - run: npm run lint
+      - name: Assert Latch crash-report filename is consistent
+        shell: bash
+        run: |
+          # The latch CLI writes `.latch_report.tar.gz` (underscore) and embeds
+          # `metadata.json`. Guard against the hyphen/underscore mismatch that
+          # previously made the metadata branch dead code.
+          if grep -n '\.latch-report\.tar\.gz' action.yaml; then
+            echo "::error::Found hyphenated '.latch-report.tar.gz' in action.yaml; use '.latch_report.tar.gz' (underscore) to match the latch CLI."
+            exit 1
+          fi
+          count=$(grep -c '\.latch_report\.tar\.gz' action.yaml)
+          if [ "${count}" -lt 2 ]; then
+            echo "::error::Expected at least 2 references to '.latch_report.tar.gz' (existence check + tar extraction); found ${count}."
+            exit 1
+          fi
+          echo "Latch crash-report filename is consistent (${count} references)."
       - name: Verify no unstaged changes
         shell: bash
         run: |
