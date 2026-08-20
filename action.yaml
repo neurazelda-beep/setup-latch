@@ -183,7 +183,7 @@ runs:
           already_registered="false"
           
           # Print environment information (e.g. installed latch version, OS, etc.)
-          if [ -f .latch-report.tar.gz ]; then
+          if [ -f .latch_report.tar.gz ]; then
             echo "::group::Printing environment information! ℹ️ "
             tar -Ozxvf .latch_report.tar.gz metadata.json 2>/dev/null
             echo "::endgroup::"
